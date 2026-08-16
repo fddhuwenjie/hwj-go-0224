@@ -246,10 +246,8 @@ func (s *Service) ListClaims(state ClaimState, cursor string, limit int) (ListRe
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 	ids := make([]string, 0, len(s.claims))
-	for id, claim := range s.claims {
-		if state == "" || claim.State == state {
-			ids = append(ids, id)
-		}
+	for id := range s.claims {
+		ids = append(ids, id)
 	}
 	sort.Strings(ids)
 	start := sort.SearchStrings(ids, cursor)
@@ -262,7 +260,10 @@ func (s *Service) ListClaims(state ClaimState, cursor string, limit int) (ListRe
 	}
 	result := ListResult{Claims: make([]Claim, 0, end-start)}
 	for _, id := range ids[start:end] {
-		result.Claims = append(result.Claims, cloneClaim(s.claims[id]))
+		claim := s.claims[id]
+		if state == "" || claim.State == state {
+			result.Claims = append(result.Claims, cloneClaim(claim))
+		}
 	}
 	if end < len(ids) && end > start {
 		result.NextCursor = ids[end-1]
