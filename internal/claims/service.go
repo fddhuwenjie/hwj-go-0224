@@ -74,7 +74,7 @@ func (s *Service) ReportClaim(actor Actor, policyID, incident, requestKey string
 	if !ok || !policy.Active {
 		return Claim{}, problem(CodeNotFound, "有效保单不存在")
 	}
-	key := actor.ID + "\x00" + requestKey
+	key := requestKey
 	if prior, ok := s.reportKeys[key]; ok {
 		if prior.policyID != policyID || prior.incident != incident {
 			return Claim{}, problem(CodeConflict, "request_key 已用于不同报案")
